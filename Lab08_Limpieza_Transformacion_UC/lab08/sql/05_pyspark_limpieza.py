@@ -1,0 +1,11 @@
+# Ejercicio 2 (describe) y ejercicio 4 (dropDuplicates / dropna / fillna)
+df_listings = spark.table("realestate_lab_alvaro.bronze.listings")
+display(df_listings.describe())
+
+df = spark.table("realestate_lab_alvaro.silver.listings_typed")
+df_dedup = df.dropDuplicates(["property_id"])
+df_no_null_price = df.dropna(subset=["list_price"])
+df_filled = df.fillna({"bedrooms": 0, "bathrooms": 0, "status": "Unknown"})
+df_clean = df_dedup.dropna(subset=["list_price"]).fillna({"bedrooms": 0, "bathrooms": 0})
+df_clean.write.mode("overwrite").saveAsTable("realestate_lab_alvaro.silver.listings_clean")
+display(spark.createDataFrame([("original", df.count()), ("dropDuplicates(property_id)", df_dedup.count()), ("dropna(list_price)", df_no_null_price.count()), ("fillna bedrooms/bathrooms/status", df_filled.count()), ("silver.listings_clean", df_clean.count())], ["paso", "filas"]))
